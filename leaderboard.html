@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>AI Coding Token Usage Leaderboard — Claude, Codex, Cursor</title>
+    <meta name="description" content="Public Token Tracker leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts." />
+    <meta property="og:site_name" content="Token Tracker" />
+    <meta property="og:title" content="AI Coding Token Usage Leaderboard — Claude, Codex, Cursor" />
+    <meta property="og:description" content="Public Token Tracker leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts." />
+    <meta property="og:image" content="https://www.tokentracker.cc/dashboard-dark.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tokentracker.cc/leaderboard" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI Coding Token Usage Leaderboard — Claude, Codex, Cursor" />
+    <meta name="twitter:description" content="Public Token Tracker leaderboard ranking AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools. Opt-in, privacy-first — token counts only, never prompts." />
+    <meta name="twitter:image" content="https://www.tokentracker.cc/dashboard-dark.png" />
+    <link rel="canonical" href="https://www.tokentracker.cc/leaderboard" />
+    <link rel="icon" href="/TokenTracker/favicon.ico" sizes="any" />
+    <link rel="icon" href="/TokenTracker/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/TokenTracker/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/TokenTracker/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/TokenTracker/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TokenTracker" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <script>
+      // ES2022 built-in polyfills for WebKit < 15.4 (macOS 12.0 Monterey ships Safari 15.0).
+      // Base UI uses Object.hasOwn and TrendMonitor uses Array.prototype.at — both land in
+      // Safari 15.4; esbuild down-levels syntax but never polyfills built-ins, so without this
+      // the dashboard crashes with "Object.hasOwn is not a function". Run before the bundle.
+      (function () {
+        try {
+          if (typeof Object.hasOwn !== "function") {
+            Object.defineProperty(Object, "hasOwn", {
+              value: function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); },
+              configurable: true, writable: true,
+            });
+          }
+          function at(n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            return n < 0 || n >= this.length ? undefined : this[n];
+          }
+          if (typeof Array.prototype.at !== "function") {
+            Object.defineProperty(Array.prototype, "at", { value: at, configurable: true, writable: true });
+          }
+          if (typeof String.prototype.at !== "function") {
+            Object.defineProperty(String.prototype, "at", { value: at, configurable: true, writable: true });
+          }
+        } catch (e) {}
+      })();
+      document.documentElement.classList.add("js");
+      // TokenTrackerBar WKWebView: mark before first paint so inline CSS below can clear html/body (NSVisualEffectView shows through).
+      (function () {
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeBridge) {
+            document.documentElement.classList.add("native-app");
+          }
+        } catch (e) {}
+      })();
+      // Sync theme before first paint to prevent dark→light flash (FOUC)
+      (function(){
+        var t;
+        try { t = localStorage.getItem("tokentracker-theme"); } catch(e) {}
+        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+    <style>
+      /* Prevent dark flash: set background before CSS loads */
+      html { background: #fafafa; }
+      html.dark { background: #0a0a0a; }
+      /* Native app: must override the two lines above — otherwise WKWebView stays opaque over NSVisualEffectView */
+      html.native-app,
+      html.native-app.dark {
+        background: transparent !important;
+      }
+      html.native-app body {
+        background: transparent !important;
+      }
+
+      .js .aeo-seed-content {
+        display: none;
+      }
+
+      .aeo-seed-content {
+        margin: 0;
+        padding: 1.5rem;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.55;
+      }
+
+      .aeo-seed-content h1,
+      .aeo-seed-content h2,
+      .aeo-seed-content h3 {
+        margin: 0.75rem 0;
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.tokentracker.cc/#organization",
+      "name": "Token Tracker",
+      "url": "https://www.tokentracker.cc/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.tokentracker.cc/leaderboard#webpage",
+      "url": "https://www.tokentracker.cc/leaderboard",
+      "name": "AI Coding Token Usage Leaderboard",
+      "isPartOf": {
+        "@id": "https://www.tokentracker.cc/#website"
+      },
+      "description": "Public leaderboard ranking opt-in AI coding token usage across Claude Code, Codex, Cursor, Gemini and 27 tools."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.tokentracker.cc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Leaderboard",
+          "item": "https://www.tokentracker.cc/leaderboard"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <script type="module" crossorigin src="/TokenTracker/assets/__vite-browser-external-zjHz4_QW.js"></script>
+    <link rel="stylesheet" crossorigin href="/TokenTracker/assets/__vite-browser-external-B173G0Vq.css">
+  </head>
+  <body>
+    <main class="aeo-seed-content" aria-label="AI Coding Token Usage Leaderboard AI-readable summary">
+      <h1>AI coding token usage leaderboard</h1>
+      <p>
+        The Token Tracker leaderboard ranks opt-in AI coding token usage across Claude Code, OpenAI Codex,
+        Cursor, Gemini CLI and 27 supported tools. It is privacy-first: entries are opt-in and expose token
+        counts only — never prompts or conversation content. See how your AI coding token consumption
+        compares with other developers by model, tool, and time window.
+      </p>
+      <h2>How the leaderboard works</h2>
+      <ul>
+        <li>Opt-in only — you choose whether to appear, using a public display name.</li>
+        <li>Token counts only — never prompts, code, or conversation content.</li>
+        <li>Ranks usage across Claude Code, Codex, Cursor, Gemini and 27 AI coding tools.</li>
+        <li>Powered by optional Token Tracker cloud sync; local-first by default.</li>
+      </ul>
+      <h2>Part of Token Tracker</h2>
+      <p>
+        Token Tracker is a free, open-source, local-first dashboard that monitors AI token usage and cost
+        across 27 AI coding tools. Install with <code>npx tokentracker-cli</code>.
+      </p>
+    </main>
+
+    <div id="root"></div>
+  </body>
+</html>

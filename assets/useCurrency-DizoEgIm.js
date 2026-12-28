@@ -1,0 +1,1 @@
+import{r as e,Z as t,$ as r,a0 as c}from"./__vite-browser-external-zjHz4_QW.js";const s=Object.freeze({currency:c,rate:1,symbol:"$",rates:{...r},rateSource:"default",rateFetchedAt:null,setCurrency:()=>{}});function u(){return e.useContext(t)??s}export{u};

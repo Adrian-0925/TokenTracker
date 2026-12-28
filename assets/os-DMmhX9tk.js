@@ -1,0 +1,1 @@
+function e(){if(typeof navigator>"u")return"other";const t=`${navigator.userAgentData?.platform??""} ${navigator.userAgent??""} ${navigator.platform??""}`.toLowerCase();return t.includes("win")?"windows":t.includes("mac")&&!t.includes("iphone")&&!t.includes("ipad")?"mac":"other"}export{e as d};

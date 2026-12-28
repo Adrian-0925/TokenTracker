@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Claude IP Check — Exit IP Reputation, Geo &amp; Risk Score</title>
+    <meta name="description" content="Free Claude IP check: see the exit IP used to reach Claude Code plus reputation, geo and cleanliness/risk (纯净度/风险) signals that can trigger sign-in blocks or rate limits." />
+    <meta property="og:site_name" content="Token Tracker" />
+    <meta property="og:title" content="Claude IP Check — Exit IP Reputation, Geo &amp; Risk Score" />
+    <meta property="og:description" content="Free Claude IP check: see the exit IP used to reach Claude Code plus reputation, geo and cleanliness/risk (纯净度/风险) signals that can trigger sign-in blocks or rate limits." />
+    <meta property="og:image" content="https://www.tokentracker.cc/dashboard-dark.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tokentracker.cc/ip-check" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Claude IP Check — Exit IP Reputation, Geo &amp; Risk Score" />
+    <meta name="twitter:description" content="Free Claude IP check: see the exit IP used to reach Claude Code plus reputation, geo and cleanliness/risk (纯净度/风险) signals that can trigger sign-in blocks or rate limits." />
+    <meta name="twitter:image" content="https://www.tokentracker.cc/dashboard-dark.png" />
+    <link rel="canonical" href="https://www.tokentracker.cc/ip-check" />
+    <link rel="icon" href="/TokenTracker/favicon.ico" sizes="any" />
+    <link rel="icon" href="/TokenTracker/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/TokenTracker/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/TokenTracker/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/TokenTracker/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TokenTracker" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <script>
+      // ES2022 built-in polyfills for WebKit < 15.4 (macOS 12.0 Monterey ships Safari 15.0).
+      // Base UI uses Object.hasOwn and TrendMonitor uses Array.prototype.at — both land in
+      // Safari 15.4; esbuild down-levels syntax but never polyfills built-ins, so without this
+      // the dashboard crashes with "Object.hasOwn is not a function". Run before the bundle.
+      (function () {
+        try {
+          if (typeof Object.hasOwn !== "function") {
+            Object.defineProperty(Object, "hasOwn", {
+              value: function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); },
+              configurable: true, writable: true,
+            });
+          }
+          function at(n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            return n < 0 || n >= this.length ? undefined : this[n];
+          }
+          if (typeof Array.prototype.at !== "function") {
+            Object.defineProperty(Array.prototype, "at", { value: at, configurable: true, writable: true });
+          }
+          if (typeof String.prototype.at !== "function") {
+            Object.defineProperty(String.prototype, "at", { value: at, configurable: true, writable: true });
+          }
+        } catch (e) {}
+      })();
+      document.documentElement.classList.add("js");
+      // TokenTrackerBar WKWebView: mark before first paint so inline CSS below can clear html/body (NSVisualEffectView shows through).
+      (function () {
+        try {
+          if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeBridge) {
+            document.documentElement.classList.add("native-app");
+          }
+        } catch (e) {}
+      })();
+      // Sync theme before first paint to prevent dark→light flash (FOUC)
+      (function(){
+        var t;
+        try { t = localStorage.getItem("tokentracker-theme"); } catch(e) {}
+        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+      })();
+    </script>
+    <style>
+      /* Prevent dark flash: set background before CSS loads */
+      html { background: #fafafa; }
+      html.dark { background: #0a0a0a; }
+      /* Native app: must override the two lines above — otherwise WKWebView stays opaque over NSVisualEffectView */
+      html.native-app,
+      html.native-app.dark {
+        background: transparent !important;
+      }
+      html.native-app body {
+        background: transparent !important;
+      }
+
+      .js .aeo-seed-content {
+        display: none;
+      }
+
+      .aeo-seed-content {
+        margin: 0;
+        padding: 1.5rem;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.55;
+      }
+
+      .aeo-seed-content h1,
+      .aeo-seed-content h2,
+      .aeo-seed-content h3 {
+        margin: 0.75rem 0;
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.tokentracker.cc/#organization",
+      "name": "Token Tracker",
+      "url": "https://www.tokentracker.cc/"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.tokentracker.cc/ip-check#webpage",
+      "url": "https://www.tokentracker.cc/ip-check",
+      "name": "Claude IP Check — Exit IP Reputation, Geo & Risk Score",
+      "isPartOf": {
+        "@id": "https://www.tokentracker.cc/#website"
+      },
+      "description": "Check the exit IP used to reach Claude Code, with reputation, geolocation and cleanliness/risk (纯净度/风险) signals."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.tokentracker.cc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Claude IP Check",
+          "item": "https://www.tokentracker.cc/ip-check"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a Claude IP check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Claude IP check shows the public exit IP that your network uses to reach Claude Code and Claude.ai, along with its reputation, geolocation and cleanliness/risk score, so you can tell whether the IP is likely to trigger sign-in blocks, verification, or rate limits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my Claude exit IP reputation matter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anthropic and its anti-abuse providers score the reputation of the exit IP. Shared, datacenter, VPN, or previously abused IPs (low 纯净度 / high 风险) are more likely to face extra verification, throttling, or blocked logins, even on a paid plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I check the exit IP used for Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open the Token Tracker IP check page. It detects your current public exit IP and shows its geolocation, network type, and reputation/risk signals so you can decide whether to switch networks before using Claude Code."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <script type="module" crossorigin src="/TokenTracker/assets/__vite-browser-external-zjHz4_QW.js"></script>
+    <link rel="stylesheet" crossorigin href="/TokenTracker/assets/__vite-browser-external-B173G0Vq.css">
+  </head>
+  <body>
+    <main class="aeo-seed-content" aria-label="Claude IP Check AI-readable summary">
+      <h1>Claude IP Check: exit IP reputation, geolocation and cleanliness/risk score</h1>
+      <p>
+        This free Claude IP check detects the public exit IP your network uses to reach Claude Code and
+        Claude.ai, then reports its reputation, geolocation, network type, and a cleanliness/risk score.
+        A low-reputation, datacenter, VPN, or previously abused exit IP is more likely to trigger extra
+        sign-in verification, rate limiting, or blocked logins — even on a paid Claude plan.
+      </p>
+      <h2>Claude IP 纯净度与风险检测</h2>
+      <p>
+        本页用于检测你访问 Claude Code / Claude.ai 时使用的出口 IP：展示该 IP 的归属地、网络类型、
+        信誉度与"纯净度 / 风险"评分。共享 IP、机房 IP、VPN 或历史被滥用的 IP 通常纯净度低、风险高，
+        更容易触发 Claude 的登录验证、限速甚至封禁。检测后可据此决定是否更换网络再使用 Claude Code。
+      </p>
+      <h2>What this Claude IP check reports</h2>
+      <ul>
+        <li>Your current public exit IP address (the IP Anthropic actually sees).</li>
+        <li>Geolocation and network type (residential, datacenter, mobile, VPN/proxy).</li>
+        <li>IP reputation and a cleanliness/risk score (纯净度 / 风险).</li>
+        <li>Whether the IP is likely to trigger Claude sign-in verification or rate limits.</li>
+      </ul>
+      <h2>Part of Token Tracker</h2>
+      <p>
+        Token Tracker is a free, open-source, local-first dashboard that monitors AI token usage and cost
+        across 27 AI coding tools including Claude Code. Install with <code>npx tokentracker-cli</code>.
+      </p>
+    </main>
+
+    <div id="root"></div>
+  </body>
+</html>

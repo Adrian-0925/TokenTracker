@@ -1,0 +1,1 @@
+import{r as e,T as r,I as n,J as s,K as a,M as T}from"./__vite-browser-external-zjHz4_QW.js";const m=Object.freeze({mode:s.COMPACT,setMode:()=>{},grouping:n.THOUSAND,setGrouping:()=>{},formatTokens:(o,t={})=>T(o,t),formatTokensTooltip:(o,t={})=>a(o,t)});function O(){return e.useContext(r)??m}export{O as u};
