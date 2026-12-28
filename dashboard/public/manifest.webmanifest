@@ -2,7 +2,7 @@
   "name": "TokenTracker",
   "short_name": "TokenTracker",
   "description": "Check the TokenTracker account's token usage from your phone.",
-  "start_url": "./m",
+  "start_url": "./m/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

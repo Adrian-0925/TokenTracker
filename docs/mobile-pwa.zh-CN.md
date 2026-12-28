@@ -4,7 +4,7 @@
 
 ## 地址
 
-- 手机端入口：<https://adrian-0925.github.io/TokenTracker/m>
+- 手机端入口：<https://adrian-0925.github.io/TokenTracker/m/>
 - 登录页（自动跳转）：`https://adrian-0925.github.io/TokenTracker/login?next=%2Fm`
 - manifest：`https://adrian-0925.github.io/TokenTracker/manifest.webmanifest`
 
@@ -13,7 +13,7 @@
 1. 在**电脑端** TokenTracker 里登录你的账号，并打开「设置 → 个人 → 云服务 → 云同步」
    （CLI 用户：`npx tokentracker-cli@latest device-login`，并在 dashboard 设置里打开云同步）。
    云端用量视图需要客户端运行且联网时同步；变化的数据约 15 分钟同步一次。
-2. 用 iPhone 的 **Safari** 打开 <https://adrian-0925.github.io/TokenTracker/m>，
+2. 用 iPhone 的 **Safari** 打开 <https://adrian-0925.github.io/TokenTracker/m/>，
    用**同一个账号**登录。支持邮箱密码 / GitHub / Google。
 3. Safari →「分享」→「添加到主屏幕」。
    之后从主屏幕图标进入就是独立窗口（standalone）的手机界面，底部 5 个 tab：
@@ -52,6 +52,8 @@ $env:TOKENTRACKER_DASHBOARD_BASE = '/TokenTracker/'
 npm ci --ignore-scripts        # 受限环境下 postinstall spawn 被拒时可跳过；正常环境直接 npm ci
 node node_modules\vite\bin\vite.js build
 Copy-Item dist\index.html dist\404.html   # GitHub Pages SPA fallback（保留 URL）
+New-Item -ItemType Directory dist\m
+Copy-Item dist\index.html dist\m\index.html   # manifest start_url（200，而不是 404 回退）
 New-Item -ItemType File dist\.nojekyll
 ```
 
