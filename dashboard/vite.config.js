@@ -13,6 +13,30 @@ import { addLeaderboardPreloads, leaderboardModules, profileDocument } from "./s
 import { glassShaderSources } from "./scripts/glass-shader-sources.mjs";
 import { validateInsforgeBuildEnv } from "./src/lib/insforge-deployment-config.mjs";
 
+// Root-absolute public asset literals ("/achievements/x.png",
+// "/brand-logos/cursor.svg", ...) assume the site is served at "/".
+// A sub-path deploy (GitHub Pages /TokenTracker/) would 404 them, so when a
+// non-root base is configured we prefix those literals at build time. Only
+// builds with TOKENTRACKER_DASHBOARD_BASE set use this; default builds and
+// tests keep the literals untouched.
+const SUBPATH_ASSET_LITERAL_RE =
+  /(["'`])\/(brand-logos\/|achievements\/|pets\/|clawd\/|app-icon\.png|apple-touch-icon\.png|token-tracker-bolt\.svg|token-tracker-bolt-outline\.svg|widgets-overview\.png|dashboard-dark\.png|favicon\.ico|favicon-16\.png|favicon-32\.png)/g;
+
+function subpathAssetLiteralPlugin(base) {
+  const normalized = base.endsWith("/") ? base : `${base}/`;
+  return {
+    name: "tokentracker-subpath-asset-literals",
+    apply: "build",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/[\\/]src[\\/]/.test(id)) return null;
+      if (!/\.(?:jsx?|tsx?|css)(?:\?|$)/.test(id)) return null;
+      const out = code.replace(SUBPATH_ASSET_LITERAL_RE, (match, quote, rest) => `${quote}${normalized}${rest}`);
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 const COPY_REQUIRED_KEYS = [
   "landing.meta.title",
   "landing.meta.description",
@@ -1319,6 +1343,7 @@ function localDataApiPlugin() {
 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, ROOT_DIR, "VITE_");
+  const dashboardBase = process.env.TOKENTRACKER_DASHBOARD_BASE || "/";
   const backendConfiguration = validateInsforgeBuildEnv(env);
   if (backendConfiguration.errorCode)
     throw new Error(`InsForge frontend configuration rejected: ${backendConfiguration.errorCode}. Values were not logged.`);
@@ -1345,6 +1370,9 @@ export default defineConfig(({ mode, command }) => {
   }
 
   return {
+    // Deploy prefix. Defaults to "/" so the existing Vercel/local builds are
+    // byte-identical; GitHub Pages builds set TOKENTRACKER_DASHBOARD_BASE.
+    base: dashboardBase,
     resolve: {
       alias: {
         "@/components/liquid-glass": path.join(ROOT_DIR, "vendor/components/liquid-glass"),
@@ -1366,6 +1394,7 @@ export default defineConfig(({ mode, command }) => {
         },
       },
       react(),
+      ...(dashboardBase !== "/" ? [subpathAssetLiteralPlugin(dashboardBase)] : []),
       richLinkMetaPlugin(),
       routeSeoPagesPlugin(),
       ...(command === "serve" ? [localDataApiPlugin()] : []),

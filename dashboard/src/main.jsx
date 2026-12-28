@@ -23,6 +23,11 @@ if (!sharedWrapped) initSentry();
 initAnalytics({ sharedWrapped });
 const SharedWrappedPage = React.lazy(() => import("./pages/SharedWrappedPage.jsx"));
 
+// GitHub Pages (and any sub-path deploy) carries a prefix in BASE_URL, e.g.
+// "/TokenTracker/". The router strips it so path checks stay "/m" etc.
+// Root deploys (Vercel, the local CLI, tests) resolve to "/" unchanged.
+const appBasename = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
+
 // Use createElement so two adjacent JSX tags do not trip the rawText hardcode
 // scanner (/> ... < between siblings looks like JSX text).
 const router = sharedWrapped ? null : createBrowserRouter([
@@ -31,7 +36,7 @@ const router = sharedWrapped ? null : createBrowserRouter([
     element: React.createElement(App),
     errorElement: React.createElement(DashboardRouteError),
   },
-]);
+], { basename: appBasename });
 
 // Visitors never enter the account providers, login gate or pageview SDK.
 createRoot(document.getElementById("root")).render(sharedWrapped ? (

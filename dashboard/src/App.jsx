@@ -18,6 +18,7 @@ import { useCloudUsageSync } from "./hooks/use-cloud-usage-sync";
 import { CloudContextualPrompt } from "./components/cloud/CloudContextualPrompt.jsx";
 import { clearCloudPromptIntent } from "./lib/cloud-prompt-policy.js";
 import { AppLayout } from "./ui/components/Sidebar.jsx";
+import { MobileShell } from "./components/MobileShell.jsx";
 import { LegalLinks } from "./ui/components/LegalLinks.jsx";
 import { ToastProvider } from "./ui/components/Toast.jsx";
 import {
@@ -122,6 +123,15 @@ const PetPage = lazy(() =>
   import("./pages/PetPage.jsx").then((m) => ({ default: m.PetPage })),
 );
 
+// Mobile shell keeps only the "General" nav group from the full sidebar.
+const MOBILE_PAGE_COMPONENTS = {
+  "/m": DashboardPage,
+  "/m/sessions": SessionsPage,
+  "/m/limits": LimitsPage,
+  "/m/leaderboard": LeaderboardPage,
+  "/m/achievements": AchievementsPage,
+};
+
 export default function App() {
   // Subscribing to locale here makes App rerender on language switch, which
   // rebuilds every child element reference and triggers copy() re-evaluation
@@ -165,6 +175,7 @@ export default function App() {
   const isLocalMode = isLocalDashboardHost();
 
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const isMobilePath = normalizedPath === "/m" || normalizedPath.startsWith("/m/");
   useEffect(() => {
     if (!insforge.signedIn || insforge.loading || !["/", "/dashboard"].includes(normalizedPath)) return;
     try {
@@ -257,6 +268,7 @@ export default function App() {
   // dashboard opens on its own data, or on sign-in, instead.
   const selfHosted = Boolean(getInsforgeConnectionHost());
   let gate = isLocalMode || mockEnabled || screenshotMode || selfHosted ? "dashboard" : "landing";
+  if (isMobilePath) gate = "dashboard";
   if (normalizedPath === "/landing") gate = "landing";
   if (normalizedPath === "/dashboard" || normalizedPath === "/wrapped") gate = "dashboard";
   if (isLeaderboardPath) gate = "dashboard";
@@ -277,7 +289,9 @@ export default function App() {
   if (isLimitsPath || isSettingsPath || isCloudPath || isCheckoutPath || isSelfHostPath || isSkillsPath || isSessionsPath || isWidgetsPath || isPetPath || isIpCheckPath || isServiceStatusPath || isAchievementsPath) gate = "dashboard";
 
   let PageComponent = DashboardPage;
-  if (profileUserId) {
+  if (isMobilePath) {
+    PageComponent = MOBILE_PAGE_COMPONENTS[normalizedPath] || DashboardPage;
+  } else if (profileUserId) {
     PageComponent = LeaderboardProfilePage;
   } else if (normalizedPath === "/leaderboard") {
     PageComponent = LeaderboardPage;
@@ -308,6 +322,7 @@ export default function App() {
   }
 
   const showSidebar =
+    !isMobilePath &&
     !publicMode &&
     (!isAuthGateTriggered || isCloudPath || isCheckoutPath || isSelfHostPath) &&
     (normalizedPath === "/dashboard" ||
@@ -406,7 +421,9 @@ export default function App() {
         onMainContentVisible={handleDashboardMainContentVisible}
       />
     </>);
-    if (showSidebar) {
+    if (isMobilePath) {
+      content = <MobileShell>{pageNode}</MobileShell>;
+    } else if (showSidebar) {
       content = (
         <AppLayout>
           {pageNode}
@@ -426,7 +443,7 @@ export default function App() {
             <Suspense fallback={isLeaderboardPath || profileUserId ? <div aria-hidden className="min-h-screen" /> : null}>
               {content}
             </Suspense>
-            {!isLocalMode && !showSidebar && !hasLandingFooter && normalizedPath !== "/wrapped" && (
+            {!isLocalMode && !showSidebar && !isMobilePath && !hasLandingFooter && normalizedPath !== "/wrapped" && (
               <footer className="px-4 py-6"><LegalLinks /></footer>
             )}
             <Suspense fallback={null}>
